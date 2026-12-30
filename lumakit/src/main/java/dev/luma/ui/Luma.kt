@@ -1,7 +1,10 @@
 package dev.luma.ui
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.interaction.*
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.*
@@ -90,15 +93,18 @@ fun LumaRow(title: String, modifier: Modifier = Modifier, value: String? = null,
 @Composable
 fun LumaToggle(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit,
                modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val offset by animateDpAsState(if (checked) 20.dp else 0.dp, label = "thumb")
+    val source = remember { MutableInteractionSource() }
+    val down by source.collectIsPressedAsState()
+    val stretch by animateDpAsState(if (down) 6.dp else 0.dp, spring(.85f, 950f), label = "stretch")
+    val offset by animateDpAsState(if (checked) 20.dp else 0.dp, spring(.77f, 740f), label = "thumb")
     val track by animateColorAsState(if (checked) Color(0xFF34C759) else palette.surfaceVariant, label = "track")
-    Row(modifier.fillMaxWidth().toggleable(checked, enabled, Role.Switch, onCheckedChange)
+    Row(modifier.fillMaxWidth().toggleable(checked, source, null, enabled, Role.Switch, onCheckedChange)
         .heightIn(min = 52.dp).padding(16.dp, 8.dp),
         verticalAlignment = Alignment.CenterVertically) {
         val opacity = if (enabled) 1f else .45f
         Text(title, Modifier.weight(1f), fontSize = 17.sp, color = palette.onSurface.copy(alpha = opacity))
         Box(Modifier.size(51.dp, 31.dp).background(track.copy(alpha = opacity), CircleShape).padding(2.dp)) {
-            Box(Modifier.offset(x = offset).size(27.dp).background(Color.White, CircleShape))
+            Box(Modifier.offset(x = offset - stretch * (offset.value / 20f)).size(27.dp + stretch, 27.dp).shadow(2.dp, CircleShape).background(Color.White, CircleShape))
         }
     }
 }
@@ -107,16 +113,25 @@ fun LumaToggle(title: String, checked: Boolean, onCheckedChange: (Boolean) -> Un
 fun LumaSegments(items: List<String>, selected: Int, onSelect: (Int) -> Unit,
                  modifier: Modifier = Modifier) {
     require(selected in items.indices)
-    Row(modifier.fillMaxWidth().selectableGroup().background(palette.surfaceVariant, RoundedCornerShape(12.dp))
-        .padding(3.dp), verticalAlignment = Alignment.CenterVertically) {
-        items.forEachIndexed { index, item ->
-            val active = index == selected
-            val color by animateColorAsState(if (active) palette.surface else Color.Transparent, label = "selection")
-            Box(Modifier.weight(1f).clip(RoundedCornerShape(9.dp)).background(color)
-                .selectable(active, role = Role.Tab) { onSelect(index) }
-                .heightIn(min = 48.dp).padding(4.dp), contentAlignment = Alignment.Center) {
-                Text(item, color = palette.onSurface, fontSize = 14.sp,
-                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
+    val position by animateFloatAsState(selected.toFloat(), spring(.82f, 600f), label = "segment")
+    val shape = RoundedCornerShape(9.dp)
+    Box(modifier.fillMaxWidth().selectableGroup()
+        .background(palette.surfaceVariant, RoundedCornerShape(12.dp)).padding(3.dp)) {
+        BoxWithConstraints(Modifier.matchParentSize()) {
+            val segmentWidth = constraints.maxWidth.toFloat() / items.size
+            Box(Modifier.fillMaxHeight().fillMaxWidth(1f / items.size)
+                .offset { IntOffset((segmentWidth * position).toInt(), 0) }
+                .shadow(2.dp, shape).background(palette.surface, shape))
+        }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+            items.forEachIndexed { index, item ->
+                val active = index == selected
+                Box(Modifier.weight(1f).fillMaxHeight().clip(shape)
+                    .selectable(active, role = Role.Tab) { onSelect(index) }
+                    .heightIn(min = 48.dp).padding(4.dp), contentAlignment = Alignment.Center) {
+                    Text(item, color = palette.onSurface, fontSize = 14.sp,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
+                }
             }
         }
     }
@@ -145,7 +160,12 @@ fun LumaSearch(value: String, onChange: (String) -> Unit, modifier: Modifier = M
 @Composable
 fun LumaButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
                enabled: Boolean = true, destructive: Boolean = false) {
-    Button(onClick, modifier.fillMaxWidth().heightIn(min = 52.dp), enabled,
+    val source = remember { MutableInteractionSource() }
+    val down by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (down) .965f else 1f,
+        if (down) tween(85) else spring(.62f, 580f), label = "press")
+    Button(onClick, modifier.fillMaxWidth().heightIn(min = 52.dp).scale(scale), enabled,
+        interactionSource = source,
         shape = RoundedCornerShape(14.dp), colors = ButtonDefaults.buttonColors(
             containerColor = if (destructive) palette.error else palette.primary, contentColor = palette.onPrimary)) {
         Text(label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
@@ -156,7 +176,9 @@ fun LumaButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier
 fun LumaAlert(title: String, message: String, onDismiss: () -> Unit, onConfirm: () -> Unit,
               confirm: String = "确定", cancel: String = "取消", destructive: Boolean = false) {
     Dialog(onDismissRequest = onDismiss) {
-        Surface(Modifier.width(290.dp), shape = RoundedCornerShape(18.dp)) {
+        val zoom = remember { Animatable(1.12f) }
+        LaunchedEffect(Unit) { zoom.animateTo(1f, spring(.82f, 600f)) }
+        Surface(Modifier.width(290.dp).scale(zoom.value), shape = RoundedCornerShape(18.dp)) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(title, Modifier.padding(16.dp, 16.dp, 16.dp, 4.dp), fontWeight = FontWeight.SemiBold,
                     fontSize = 17.sp, textAlign = TextAlign.Center)

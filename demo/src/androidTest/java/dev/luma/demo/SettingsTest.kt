@@ -23,4 +23,17 @@ class SettingsTest {
         ui.onNodeWithContentDescription("清空搜索").performClick()
         ui.onNodeWithText("允许通知").assertExists()
     }
+
+    @Test fun galleryHandlesBoundariesAndNavigation() {
+        ui.onNodeWithText("组件体验").performScrollTo().performClick()
+        repeat(2) { ui.onNodeWithContentDescription("减少").performScrollTo().performClick() }
+        ui.onNodeWithContentDescription("减少").assertIsNotEnabled()
+        ui.onNodeWithText("背景音").performScrollTo().performClick()
+        ui.onNodeWithText("细雨").performClick()
+        ui.onNodeWithText("查看配置").performScrollTo().performClick()
+        ui.onNodeWithText("1 分钟").assertExists()
+        ui.onNodeWithText("细雨 · 60%").assertExists()
+        ui.onNodeWithText("设置").performClick()
+        ui.onNodeWithText("允许通知").assertExists()
+    }
 }

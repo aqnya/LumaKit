@@ -3,6 +3,7 @@ package dev.luma.demo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -23,6 +24,9 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun ComponentActivity.Settings() {
+    var gallery by rememberSaveable { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    BackHandler(gallery) { gallery = false }
     var mode by rememberSaveable { mutableIntStateOf(0) }
     var notifications by rememberSaveable { mutableStateOf(true) }
     var sounds by rememberSaveable { mutableStateOf(false) }
@@ -41,13 +45,20 @@ private fun ComponentActivity.Settings() {
         }
     }
     LumaTheme(dark) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.safeDrawingPadding().imePadding().verticalScroll(rememberScrollState())
+        LumaPush(gallery, Modifier.fillMaxSize(), root = {
+            Column(Modifier.safeDrawingPadding().imePadding().verticalScroll(scroll)
                 .padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 LumaLargeTitle("设置")
                 LumaSearch(query, { query = it })
                 if (matches("外观 跟随系统 浅色 深色")) {
                     LumaSegments(listOf("跟随系统", "浅色", "深色"), mode, { mode = it })
+                }
+                if (matches("组件体验 动画")) {
+                    LumaGroup {
+                        LumaRow("组件体验", leading = { LumaBadge("新") }) {
+                            gallery = true
+                        }
+                    }
                 }
                 val showPush = matches("通知 允许通知")
                 val showSound = matches("通知 提示音")
@@ -62,13 +73,13 @@ private fun ComponentActivity.Settings() {
                     LumaGroup(header = "关于") {
                         LumaRow("组件库", value = "LumaKit")
                         LumaDivider()
-                        LumaRow("版本", value = "0.1.0")
+                        LumaRow("版本", value = "0.2.0")
                     }
                 }
                 if (query.isNotEmpty()) LumaButton("清空搜索", { query = "" })
                 else LumaButton("恢复默认设置", { reset = true })
             }
-        }
+        }) { Gallery { gallery = false } }
         if (reset) LumaAlert("恢复默认设置？", "外观和通知选项将恢复为初始值。",
             onDismiss = { reset = false }, onConfirm = {
                 mode = 0

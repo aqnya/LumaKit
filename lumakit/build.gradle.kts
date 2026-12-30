@@ -24,6 +24,7 @@ kotlin {
 dependencies {
     api(platform("androidx.compose:compose-bom:2024.12.01"))
     api("androidx.compose.material3:material3")
+    api("androidx.compose.animation:animation")
     api("androidx.compose.foundation:foundation")
     api("androidx.compose.material:material-icons-core")
 }
