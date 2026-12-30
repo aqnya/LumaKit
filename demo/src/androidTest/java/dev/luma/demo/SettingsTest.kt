@@ -6,6 +6,12 @@ import org.junit.Rule
 import org.junit.Test
 
 class SettingsTest {
+    @Test fun glassChangesBackdrop() {
+        ui.onNodeWithText("组件体验").performScrollTo().performClick()
+        ui.onNodeWithText("液态玻璃 · 潮汐").performScrollTo().performClick()
+        ui.onNodeWithText("液态玻璃 · 落日").assertIsDisplayed()
+    }
+
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
     @Test fun resetRestoresDependentSwitch() {

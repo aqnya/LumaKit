@@ -54,3 +54,21 @@ LumaTheme 默认跟随系统，可传 dark 和 tint。页面背景使用 Materia
 | LumaBanner | 放在 Box 顶部，通过 visible 控制进出，调用方控制时长 |
 
 原有开关、分段选择、主按钮、弹窗保留函数签名。开关按下时拉伸，分段选中背景连续滑动，主按钮松手回弹，弹窗从 112% 缩至原始尺寸。
+
+## 液态玻璃
+
+进入「组件体验」，点击玻璃切换潮汐和落日背景。观察斜线穿过玻璃边缘时的弯曲。实现参考 [Kyant Backdrop](https://github.com/Kyant0/AndroidLiquidGlass) 的分层思路，使用 Compose GraphicsLayer 复用背景，文字和交互内容单独绘制。
+
+```kotlin
+val source = rememberLumaBackdrop()
+Box(contentAlignment = Alignment.Center) {
+    Image(painter, contentDescription = null, modifier = Modifier.lumaBackdrop(source))
+    LumaGlass(source, radius = 24.dp, blur = 4.dp, refraction = 9.dp) {
+        Text("正在播放", Modifier.padding(16.dp))
+    }
+}
+```
+
+在同一个 Compose 根布局内，先绘制背景，再叠放玻璃。每个 source 绑定一个背景，可供多块玻璃共享。将 lumaBackdrop 放在需要采样的 background 等绘制修饰符之前。背景应覆盖玻璃区域，避免把玻璃自身包含在采样层内。坐标对齐支持平移，未处理两层之间的旋转和缩放。
+
+硬件加速下，API 33 起使用 AGSL 折射和方向高光，API 31–32 使用背景模糊，API 23–30 使用半透明主题色和渐变描边。blur 和 refraction 分别设为 0.dp 可关闭模糊和折射。
