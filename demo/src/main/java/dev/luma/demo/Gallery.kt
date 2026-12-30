@@ -19,7 +19,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 @Composable
-internal fun Gallery(onBack: () -> Unit) {
+internal fun Gallery(clearance: Dp, onBack: () -> Unit) {
     var minutes by rememberSaveable { mutableIntStateOf(3) }
     var volume by rememberSaveable { mutableFloatStateOf(.6f) }
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -39,7 +39,7 @@ internal fun Gallery(onBack: () -> Unit) {
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null)
                 Text("设置", fontSize = 17.sp)
             }
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp),
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = clearance).padding(horizontal = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 LumaLargeTitle("组件体验")
                 GlassPreview()

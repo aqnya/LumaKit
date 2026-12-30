@@ -6,6 +6,17 @@ import org.junit.Rule
 import org.junit.Test
 
 class SettingsTest {
+    @Test fun bottomTabsSwitchPages() {
+        ui.onNodeWithText("偏好").assertIsSelected()
+        ui.onNodeWithText("体验").performClick().assertIsSelected()
+        ui.onNodeWithText("液态玻璃 · 潮汐").assertExists()
+        ui.onNodeWithText("体验").performTouchInput {
+            swipe(center, center.copy(x = -center.x))
+        }
+        ui.onNodeWithText("偏好").assertIsSelected()
+        ui.onNodeWithText("允许通知").assertExists()
+    }
+
     @Test fun glassChangesBackdrop() {
         ui.onNodeWithText("组件体验").performScrollTo().performClick()
         ui.onNodeWithText("液态玻璃 · 潮汐").performScrollTo().performClick()

@@ -72,3 +72,28 @@ Box(contentAlignment = Alignment.Center) {
 在同一个 Compose 根布局内，先绘制背景，再叠放玻璃。每个 source 绑定一个背景，可供多块玻璃共享。将 lumaBackdrop 放在需要采样的 background 等绘制修饰符之前。背景应覆盖玻璃区域，避免把玻璃自身包含在采样层内。坐标对齐支持平移，未处理两层之间的旋转和缩放。
 
 硬件加速下，API 33 起使用 AGSL 折射和方向高光，API 31–32 使用背景模糊，API 23–30 使用半透明主题色和渐变描边。blur 和 refraction 分别设为 0.dp 可关闭模糊和折射。
+
+## iOS 风格悬浮底栏
+
+参考 [Kyant LiquidBottomTabs](https://github.com/Kyant0/AndroidLiquidGlass/blob/kmp/app/src/commonMain/kotlin/com/kyant/backdrop/catalog/components/LiquidBottomTabs.kt) 的拖动和弹簧吸附交互。点击标签切换页面，横拖时预览选中项，松手后提交选择。支持从右向左布局和无障碍标签选中状态。
+
+```kotlin
+val source = rememberLumaBackdrop()
+var selected by rememberSaveable { mutableIntStateOf(0) }
+Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().lumaBackdrop(source)) {
+        if (selected == 0) PreferencesPage() else GalleryPage()
+    }
+    LumaBottomBar(
+        source = source,
+        items = listOf(LumaTab("偏好", Icons.Filled.Settings),
+            LumaTab("体验", Icons.Filled.PlayArrow)),
+        selected = selected,
+        onSelect = { selected = it },
+        modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 12.dp).widthIn(max = 360.dp)
+    )
+}
+```
+
+页面由调用方提供，selected 为有效下标。示例在滚动内容末尾留出 88.dp，另由 safeDrawingPadding 处理系统栏。键盘出现时隐藏底栏。

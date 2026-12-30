@@ -7,7 +7,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
@@ -45,41 +51,61 @@ private fun ComponentActivity.Settings() {
         }
     }
     LumaTheme(dark) {
-        LumaPush(gallery, Modifier.fillMaxSize(), root = {
-            Column(Modifier.safeDrawingPadding().imePadding().verticalScroll(scroll)
-                .padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                LumaLargeTitle("设置")
-                LumaSearch(query, { query = it })
-                if (matches("外观 跟随系统 浅色 深色")) {
-                    LumaSegments(listOf("跟随系统", "浅色", "深色"), mode, { mode = it })
-                }
-                if (matches("组件体验 动画")) {
-                    LumaGroup {
-                        LumaRow("组件体验", leading = { LumaBadge("新") }) {
-                            gallery = true
+        val source = rememberLumaBackdrop()
+        val focus = LocalFocusManager.current
+        val keyboard = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+        val clearance = if (keyboard) 0.dp else 88.dp
+        Box(Modifier.fillMaxSize()) {
+            LumaPush(gallery, Modifier.fillMaxSize().lumaBackdrop(source), root = {
+                Column(Modifier.safeDrawingPadding().verticalScroll(scroll).padding(bottom = clearance)
+                    .padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    LumaLargeTitle("设置")
+                    LumaSearch(query, { query = it })
+                    if (matches("外观 跟随系统 浅色 深色")) {
+                        LumaSegments(listOf("跟随系统", "浅色", "深色"), mode, { mode = it })
+                    }
+                    if (matches("组件体验 动画")) {
+                        LumaGroup {
+                            LumaRow("组件体验", leading = { LumaBadge("新") }) {
+                                gallery = true
+                            }
                         }
                     }
-                }
-                val showPush = matches("通知 允许通知")
-                val showSound = matches("通知 提示音")
-                if (showPush || showSound) {
-                    LumaGroup(header = "通知", footer = "此处的设置仅用于预览组件。") {
-                        if (showPush) LumaToggle("允许通知", notifications, { notifications = it })
-                        if (showPush && showSound) LumaDivider()
-                        if (showSound) LumaToggle("提示音", sounds, { sounds = it }, enabled = notifications)
+                    val showPush = matches("通知 允许通知")
+                    val showSound = matches("通知 提示音")
+                    if (showPush || showSound) {
+                        LumaGroup(header = "通知", footer = "此处的设置仅用于预览组件。") {
+                            if (showPush) LumaToggle("允许通知", notifications, { notifications = it })
+                            if (showPush && showSound) LumaDivider()
+                            if (showSound) LumaToggle("提示音", sounds, { sounds = it }, enabled = notifications)
+                        }
                     }
-                }
-                if (matches("关于 组件库 LumaKit 版本")) {
-                    LumaGroup(header = "关于") {
-                        LumaRow("组件库", value = "LumaKit")
-                        LumaDivider()
-                        LumaRow("版本", value = "0.2.0")
+                    if (matches("关于 组件库 LumaKit 版本")) {
+                        LumaGroup(header = "关于") {
+                            LumaRow("组件库", value = "LumaKit")
+                            LumaDivider()
+                            LumaRow("版本", value = "0.2.0")
+                        }
                     }
+                    if (query.isNotEmpty()) LumaButton("清空搜索", { query = "" })
+                    else LumaButton("恢复默认设置", { reset = true })
                 }
-                if (query.isNotEmpty()) LumaButton("清空搜索", { query = "" })
-                else LumaButton("恢复默认设置", { reset = true })
+            }) { Gallery(clearance) { gallery = false } }
+            if (!keyboard) {
+                LumaBottomBar(
+                    source = source,
+                    items = listOf(LumaTab("偏好", Icons.Filled.Settings),
+                        LumaTab("体验", Icons.Filled.PlayArrow)),
+                    selected = if (gallery) 1 else 0,
+                    onSelect = {
+                        focus.clearFocus()
+                        gallery = it == 1
+                    },
+                    modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding()
+                        .padding(horizontal = 24.dp, vertical = 12.dp).widthIn(max = 360.dp)
+                )
             }
-        }) { Gallery { gallery = false } }
+        }
         if (reset) LumaAlert("恢复默认设置？", "外观和通知选项将恢复为初始值。",
             onDismiss = { reset = false }, onConfirm = {
                 mode = 0
