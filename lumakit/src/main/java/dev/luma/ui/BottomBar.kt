@@ -10,11 +10,11 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -47,8 +47,23 @@ fun LumaBottomBar(
     val stretch by animateFloatAsState(if (drag == null) 1f else 1.07f,
         spring(.7f, 550f), label = "tab stretch")
 
-    LumaGlass(source, modifier, radius = 60.dp, blur = 14.dp, refraction = 7.dp) {
-        BoxWithConstraints(Modifier.fillMaxWidth().background(colors.surface.copy(alpha = .64f))
+    // Reflections remain visible even when the sampled page has a flat background.
+    val reflection = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = .46f),
+        .12f to Color.White.copy(alpha = .09f),
+        .46f to Color.Transparent,
+        .9f to Color.Black.copy(alpha = .055f),
+        1f to Color.White.copy(alpha = .32f)
+    )
+    val indicator = Brush.linearGradient(
+        0f to Color.White.copy(alpha = .32f),
+        .32f to colors.primary.copy(alpha = .09f),
+        .78f to colors.primary.copy(alpha = .18f),
+        1f to Color.White.copy(alpha = .24f)
+    )
+    GlassSurface(source, modifier.widthIn(max = (count * 104 + 10).dp),
+        radius = 60.dp, blur = 9.dp, refraction = 10.dp, elevation = 2.dp) {
+        BoxWithConstraints(Modifier.fillMaxWidth().background(reflection)
             .padding(5.dp).selectableGroup().pointerInput(count, selected, direction) {
                 fun indexAt(x: Float): Float {
                     val fraction = x / size.width.coerceAtLeast(1)
@@ -70,30 +85,36 @@ fun LumaBottomBar(
             }) {
             val width = constraints.maxWidth.toFloat() / count
             Box(Modifier.matchParentSize()) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(1f / count)
-                    .offset { IntOffset((width * position).roundToInt(), 0) }
-                    .scale(stretch, 1f)
-                    .background(colors.onSurface.copy(alpha = .085f), CircleShape)
-                    .border(Dp.Hairline, Color.White.copy(alpha = .36f), CircleShape))
+                GlassSurface(
+                    source,
+                    Modifier.fillMaxHeight().fillMaxWidth(1f / count)
+                        .offset { IntOffset((width * position).roundToInt(), 0) }
+                        .scale(stretch, 1f),
+                    radius = 60.dp, blur = 6.dp, refraction = 8.dp, elevation = 1.dp
+                ) {
+                    Box(Modifier.fillMaxSize().background(indicator))
+                }
             }
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 items.forEachIndexed { index, item ->
                     val active = index == selected
                     val highlighted = index == target.roundToInt()
                     val tint by animateColorAsState(
-                        if (highlighted) colors.primary else colors.onSurface, label = "tab tint")
+                        if (highlighted) colors.primary else colors.onSurface.copy(alpha = .74f), label = "tab tint")
                     val interaction = remember { MutableInteractionSource() }
                     val pressed by interaction.collectIsPressedAsState()
                     val scale by animateFloatAsState(if (pressed) .91f else 1f,
                         spring(.62f, 600f), label = "tab press")
-                    Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 54.dp)
+                    Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 52.dp)
                         .selectable(active, interaction, null, role = Role.Tab) { select(index) }
                         .scale(scale).padding(vertical = 5.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center) {
-                        Icon(item.icon, null, Modifier.size(25.dp), tint = tint)
+                        Icon(item.icon, null, Modifier.size(24.dp), tint = tint)
+                        Spacer(Modifier.height(1.dp))
                         Text(item.label, color = tint, fontSize = 11.sp, lineHeight = 15.sp,
-                            fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            fontWeight = if (highlighted) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

@@ -91,9 +91,9 @@ Box(Modifier.fillMaxSize()) {
         selected = selected,
         onSelect = { selected = it },
         modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 12.dp).widthIn(max = 360.dp)
+            .padding(horizontal = 24.dp, vertical = 12.dp)
     )
 }
 ```
 
-页面由调用方提供，selected 为有效下标。示例在滚动内容末尾留出 88.dp，另由 safeDrawingPadding 处理系统栏。键盘出现时隐藏底栏。
+底栏默认居中放置时，双标签宽度上限为 218.dp，每增加一个标签增加 104.dp。页面由调用方提供，selected 为有效下标。示例在滚动内容末尾留出 88.dp，另由 safeDrawingPadding 处理系统栏。键盘出现时隐藏底栏。

@@ -54,6 +54,19 @@ fun LumaGlass(
     refraction: Dp = 9.dp,
     content: @Composable BoxScope.() -> Unit
 ) {
+    GlassSurface(source, modifier, radius, blur, refraction, 5.dp, content)
+}
+
+@Composable
+internal fun GlassSurface(
+    source: LumaBackdrop,
+    modifier: Modifier,
+    radius: Dp,
+    blur: Dp,
+    refraction: Dp,
+    elevation: Dp,
+    content: @Composable BoxScope.() -> Unit
+) {
     require(listOf(radius, blur, refraction).all { it.value.isFinite() && it.value >= 0f })
     val shape = RoundedCornerShape(radius)
     val surface = MaterialTheme.colorScheme.surface
@@ -62,7 +75,7 @@ fun LumaGlass(
     val lens = if (Build.VERSION.SDK_INT >= 31) {
         glassLens(source, radius, blur, refraction)
     } else Modifier
-    Box(modifier.shadow(5.dp, shape).clip(shape)
+    Box(modifier.shadow(elevation, shape).clip(shape)
         .border(1.dp, rim, shape).then(lens)
         .background(surface.copy(alpha = if (Build.VERSION.SDK_INT >= 31) .38f else .78f)),
         content = content)

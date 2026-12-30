@@ -8,7 +8,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.ui.Alignment
@@ -95,14 +98,14 @@ private fun ComponentActivity.Settings() {
                 LumaBottomBar(
                     source = source,
                     items = listOf(LumaTab("偏好", Icons.Filled.Settings),
-                        LumaTab("体验", Icons.Filled.PlayArrow)),
+                        LumaTab("体验", GalleryIcon)),
                     selected = if (gallery) 1 else 0,
                     onSelect = {
                         focus.clearFocus()
                         gallery = it == 1
                     },
                     modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding()
-                        .padding(horizontal = 24.dp, vertical = 12.dp).widthIn(max = 360.dp)
+                        .padding(horizontal = 24.dp, vertical = 12.dp)
                 )
             }
         }
@@ -114,4 +117,23 @@ private fun ComponentActivity.Settings() {
                 reset = false
             }, confirm = "恢复", destructive = true)
     }
+}
+
+private val GalleryIcon by lazy {
+    ImageVector.Builder("Gallery", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            for (x in listOf(2f, 13f)) for (y in listOf(2f, 13f)) {
+                moveTo(x + 2.5f, y)
+                horizontalLineTo(x + 6.5f)
+                curveTo(x + 8f, y, x + 9f, y + 1f, x + 9f, y + 2.5f)
+                verticalLineTo(y + 6.5f)
+                curveTo(x + 9f, y + 8f, x + 8f, y + 9f, x + 6.5f, y + 9f)
+                horizontalLineTo(x + 2.5f)
+                curveTo(x + 1f, y + 9f, x, y + 8f, x, y + 6.5f)
+                verticalLineTo(y + 2.5f)
+                curveTo(x, y + 1f, x + 1f, y, x + 2.5f, y)
+                close()
+            }
+        }
+    }.build()
 }
